@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Community Hub",
+      "owner": "Alex Chen",
+      "status": "On track",
+      "recentActivity": "Contributor onboarding flow approved",
+      "priority": "High",
+      "summary": "Make it easier for first-time contributors to find a welcoming place to start."
+    },
+    {
+      "name": "Docs Refresh",
+      "owner": "Sam Rivera",
+      "status": "In progress",
+      "recentActivity": "Navigation updates are ready for review",
+      "priority": "Medium",
+      "summary": "Bring the getting-started guides up to date and make common tasks easier to scan."
+    },
+    {
+      "name": "Release Tracker",
+      "owner": "Priya Patel",
+      "status": "At risk",
+      "recentActivity": "Waiting on two integration test fixes",
+      "priority": "High",
+      "summary": "Give maintainers one dependable view of release readiness and outstanding work."
+    },
+    {
+      "name": "Design System",
+      "owner": "Jordan Lee",
+      "status": "Planning",
+      "recentActivity": "Component audit begins this week",
+      "priority": "Low",
+      "summary": "Create a shared set of accessible interface patterns for the team's tools."
+    }
+  ]
+}

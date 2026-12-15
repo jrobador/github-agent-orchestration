@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6fb">
+    <meta name="description" content="A clear, contributor-friendly view of Mona's active projects.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Mona's team workspace</p>
+          <h1>Project Pulse</h1>
+          <p class="dashboard-intro">A quick read on what the team is building, who owns it, and where a helping hand can make a difference.</p>
+        </div>
+        <p class="dashboard-meta">Team project overview</p>
+      </header>
+
+      <section id="project-grid" class="project-grid" aria-label="Team projects" aria-live="polite">
+        <p class="loading-state">Loading project updates…</p>
+      </section>
+    </main>
+
+    <script type="module">
+      const projectGrid = document.querySelector("#project-grid");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+
+      function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function makeBadge(className, label, value) {
+        const badge = makeElement("span", className, value);
+        badge.setAttribute(`data-${label}`, value.toLowerCase().replaceAll(" ", "-"));
+        return badge;
+      }
+
+      function makeDetail(label, value, className) {
+        const detail = makeElement("div", "project-detail");
+        detail.append(
+          makeElement("span", "project-detail-label", label),
+          makeElement("span", className, value)
+        );
+        return detail;
+      }
+
+      function makeProjectCard(project) {
+        const card = makeElement("article", "project-card");
+        const header = makeElement("header", "project-card-header");
+        const titleGroup = document.createElement("div");
+        titleGroup.append(
+          makeElement("h2", "", project.name),
+          makeElement("p", "project-owner", `Owned by ${project.owner}`)
+        );
+
+        const badges = makeElement("div", "project-badges");
+        badges.setAttribute("aria-label", "Project status and priority");
+        badges.append(
+          makeBadge("status-badge", "status", project.status),
+          makeBadge("priority-badge", "priority", project.priority)
+        );
+        header.append(titleGroup, badges);
+
+        card.append(
+          header,
+          makeElement("p", "project-summary", project.summary)
+        );
+
+        const details = makeElement("div", "project-details");
+        details.append(
+          makeDetail("Recent activity", project.recentActivity, "project-detail-value recent-activity")
+        );
+        card.append(details);
+        return card;
+      }
+
+      function showMessage(className, message) {
+        projectGrid.replaceChildren(makeElement("p", className, message));
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("./project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed with status ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (!Array.isArray(data.projects)) {
+            throw new Error('Project data must contain a "projects" array');
+          }
+
+          for (const [index, project] of data.projects.entries()) {
+            if (!project || requiredFields.some((field) => typeof project[field] !== "string" || !project[field].trim())) {
+              throw new Error(`Project at index ${index} is missing one or more required text fields`);
+            }
+          }
+
+          if (data.projects.length === 0) {
+            showMessage("empty-state", "There are no project updates to show yet.");
+            return;
+          }
+
+          projectGrid.replaceChildren(...data.projects.map(makeProjectCard));
+        } catch (error) {
+          console.error("Unable to load Project Pulse data.", error);
+          showMessage("error-state", "Project updates could not be loaded. Check the project data and try again.");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
